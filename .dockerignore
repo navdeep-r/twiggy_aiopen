@@ -1,0 +1,8 @@
+node_modules
+.npm-cache
+.local
+.git
+dist
+*.zip
+.env
+reports
