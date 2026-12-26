@@ -469,6 +469,7 @@ function App() {
             if (speak && "speechSynthesis" in window)
               speechSynthesis.speak(new SpeechSynthesisUtterance(text));
           }
+          if(e.type==="fallback") modify(b=>({...b,traces:[...(b.traces??[]),e.from+" unavailable · switching to "+e.to]}));
           if (e.type === "tool" && e.stage === "end")
             modify((b) => ({
               ...b,
@@ -781,7 +782,7 @@ function App() {
                   <p className="mode">
                     {user.agent === "local"
                       ? "Local ordering assistant"
-                      : "Gemini ordering assistant"}
+                      : user.agent === "nemotron" ? "Nemotron ordering assistant" : "Gemini ordering assistant"}
                   </p>
                 )}
               </>

@@ -85,7 +85,7 @@ The suites cover all eight tools on a real SDK client, per-user isolation, close
 
 The selected local model is Gemini 3.5 Flash-Lite. The configured key was accepted by Google. Gemini 3.8 Flash appeared in model discovery but timed out on minimal generation requests, so Flash-Lite was selected after a successful diagnostic request. Its live browser journey passed ordering, a rejected quantity increase above budget, preview, explicit checkout approval, cancellation, signup/login and mobile layout.
 
-The first unpaced eval surfaced request-limit responses and overly broad dish queries. The planner now separates concrete dish names from structured preferences such as diet, allergens and spice. Provider errors return specific timeout, quota, authentication or availability messages. Explicit cuisine categories and quantities are retained even when a model omits them. Item references and “same restaurant” are resolved against the current basket.
+The first unpaced eval surfaced request-limit responses and overly broad dish queries. The planner now separates concrete dish names from structured preferences such as diet, allergens and spice. Provider or plan-validation failures switch to the next configured planner before commerce tools execute. The chat trace identifies each switch. Explicit cuisine categories and quantities are retained even when a model omits them. Item references and “same restaurant” are resolved against the current basket.
 
 Run npm run test:live with the key configured to reproduce the held-out conversation. It checks “Make that two portions,” a milder replacement from the same restaurant, retained peanut exclusion and explicit checkout approval. This live conversation passed after correcting reference handling.
 
@@ -138,3 +138,10 @@ See [architecture and policy decisions](ARCHITECTURE.md) for the checkout transa
 To try a group order, add the first dish and select **Invite friends**. Open the link in a second browser profile on the same computer for a local demo. The guest selects **View eligible dishes** and adds a dish to the host’s cart. The host sees the update, reviews a new quote and approves checkout. A link lasts one hour and the host can close it early. The displayed choices use the host restaurant, remaining budget and both sets of meal restrictions.
 
 Public repository creation, public HTTPS deployment and hosted-client sign-in are pending until publication is requested.
+
+
+### Optional backup planner
+
+Gemini is the primary planner when its key is present. To enable the optional NVIDIA backup, set NVIDIA_API_KEY in the local .env and restart. NVIDIA_MODEL can override the default nvidia/nemotron-3.5-super-vl-120b-a12b. The hosted NVIDIA endpoint receives the meal request and minimal cart context only when selected. If available model providers fail, Genie uses the local planner. Commerce errors return directly and checkout still requires approval. The evaluator flags provider fallback as a primary-model failure.
+
+The live browser check verified a Gemini-planned host cart, a second guest session contributing through an invite, the host cart update and revocation of the invite. Fault-injection tests exercised both fallback transitions. Live NVIDIA inference requires a configured NVIDIA key.

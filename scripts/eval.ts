@@ -133,6 +133,7 @@ try {
           if (e.type === "text" || e.type === "error")
             transcript.push(e.text ?? e.message);
         }
+        if (events.some((e) => e.type === "fallback")) throw Error("Primary planner unavailable; fallback used");
         if (events.some((e) => e.type === "error"))
           throw Error("Agent returned an error: " + transcript.at(-1));
         return events;

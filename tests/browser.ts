@@ -83,7 +83,11 @@ try {
   });
   const currentProfile = await (await page.request.get(base + "/api/profile")).json();
   assert.ok((await page.request.put(base + "/api/profile", {data: {...currentProfile,budget:2000}})).ok());
-  assert.ok((await page.request.post(base + "/api/commerce/add_to_cart",{data:{dish_id:"D0001"}})).ok());
+  const hostTurn=await page.request.post(base+"/api/chat",{data:{message:"Order a vegetarian dosa under 500"}});
+  const events=(await hostTurn.text()).trim().split("\n").map(s=>JSON.parse(s));
+  assert.ok(events.some(e=>e.type==="preview"));
+  if(process.env.GOOGLE_GENERATIVE_AI_API_KEY)
+    assert.ok(events.some(e=>e.type==="usage"&&e.provider==="gemini"),"Group cart must start with a live Gemini plan");
   await page.getByRole("button",{name:"Invite friends"}).click();
   const inviteUrl = await page.getByLabel("Share this group link").inputValue();
   const guest = await context.browser()!.newContext();

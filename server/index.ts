@@ -270,7 +270,7 @@ export async function start(port = Number(process.env.PORT ?? 3000)) {
     res.status(err.status).json({ code: err.code, message: err.message });
   });
   const server = await new Promise<ReturnType<typeof app.listen>>((ok, bad) => {
-    const s = app.listen(port, () => ok(s));
+    const s = app.listen(port, process.env.BIND_HOST ?? "0.0.0.0", () => ok(s));
     s.once("error", bad);
   });
   const actualPort = (server.address() as { port: number }).port;
