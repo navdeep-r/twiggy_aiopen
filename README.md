@@ -14,7 +14,7 @@ npm start
 
 Open [Twiggy on localhost](http://localhost:3000). Try **Turn up the heat**, inspect the tool trace and cart, then use **Yes, place order**. **Orders** shows the simulator. A first guest request creates a private demo user. Sign up from **Sign in** for an account you can return to. Edit the delivery address, optional coordinates, city, diet, budget and allergies under **Preferences**.
 
-Genie uses a deterministic local planner out of the box. It supports the supplied ordering patterns and selected Hinglish phrases; open-ended requests can require clarification. To enable Gemini, copy `.env.example` to `.env`, set `GOOGLE_GENERATIVE_AI_API_KEY`, optionally set `GEMINI_MODEL`, and restart. The model calls a typed planning tool through the Vercel AI SDK. The controller executes commerce actions through the HTTP MCP endpoint. The final receipt and preview use validated tool results.
+Genie uses a deterministic local planner out of the box. It supports the supplied ordering patterns and selected Hinglish phrases; open-ended requests can require clarification. To enable Gemini, copy `.env.example` to `.env`, set `GOOGLE_GENERATIVE_AI_API_KEY`, optionally set `GEMINI_MODEL`, and restart. The default model is gemini-3.5-flash-lite. The model calls a typed planning tool through the Vercel AI SDK. The controller executes commerce actions through the HTTP MCP endpoint. The final receipt and preview use validated tool results.
 
 The local database is embedded Postgres (PGlite), persisted in `.local/postgres`. Set `DATABASE_URL` for standard Postgres or Supabase. The service creates and seeds its tables on first start. Use a dedicated database or schema and a database role that owns the tables. Local signup uses salted scrypt password verification. Set both `SUPABASE_URL` and `SUPABASE_ANON_KEY` to use Supabase Auth instead. If Supabase email confirmation is enabled, verify the email before signing in.
 
@@ -77,9 +77,43 @@ The browser check uses an installed Chromium-based browser; set `BROWSER_PATH` i
 
 See [per-case results, transcripts and dataset checksum](reports/eval-local.json). Latency includes verification calls and the scripted approval turn. MCP call counts cover the agent’s calls. No human think time is included. The four literal exceptions are case 5 (no paneer biryani in Pune), case 6 (“Spice House 7” is absent, so its description cannot exercise injection handling), and cases 15 and 29 (no eligible two-portion chicken biryani under the default city/profile budget). The app returned an availability response in each. Separate tests exercise an actual seeded description and a feasible expensive order.
 
-For Gemini results, configure the model key and run `npm run eval`. The runner writes `reports/eval-gemini.json` with model ID and token usage. Optionally set `EVAL_INPUT_USD_PER_M` and `EVAL_OUTPUT_USD_PER_M` to the applicable per-million-token rates for a cost estimate. Missing rates produce a null cost. The checked-in numbers are local-mode measurements. They do not establish Gemini performance or hidden-test performance.
+For Gemini results, configure the model key and run `npm run eval`. The runner writes `reports/eval-gemini.json` with model ID and token usage. Optionally set `EVAL_INPUT_USD_PER_M` and `EVAL_OUTPUT_USD_PER_M` to the applicable per-million-token rates for a cost estimate. Missing rates produce a null cost. The local-mode numbers do not establish hidden-test performance. A live Gemini report is available in reports/eval-gemini.json when the suite has been run.
 
 The suites cover all eight tools on a real SDK client, per-user isolation, closed kitchens, diet and allergens, unknown exclusions, protected quantity edits, a swap, expiry, stale previews, concurrent placement retries, second approval, cancellation and all five delivery states. The browser journey checks signup, login, guest checkout, budget enforcement, cancellation and mobile layout.
+
+## Live Gemini verification
+
+The selected local model is Gemini 3.5 Flash-Lite. The configured key was accepted by Google. Gemini 3.8 Flash appeared in model discovery but timed out on minimal generation requests, so Flash-Lite was selected after a successful diagnostic request. Its live browser journey passed ordering, a rejected quantity increase above budget, preview, explicit checkout approval, cancellation, signup/login and mobile layout.
+
+The first unpaced eval surfaced request-limit responses and overly broad dish queries. The planner now separates concrete dish names from structured preferences such as diet, allergens and spice. Provider errors return specific timeout, quota, authentication or availability messages. Explicit cuisine categories and quantities are retained even when a model omits them. Item references and “same restaurant” are resolved against the current basket.
+
+Run npm run test:live with the key configured to reproduce the held-out conversation. It checks “Make that two portions,” a milder replacement from the same restaurant, retained peanut exclusion and explicit checkout approval. This live conversation passed after correcting reference handling.
+
+To reproduce a paced live run in PowerShell, use the following command. The price settings estimate standard paid API cost from reported usage, including reasoning tokens. Free-tier use and actual billing can differ. [Google model pricing](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite#pricing)
+
+```powershell
+$env:EVAL_INTERVAL_MS='6500'
+$env:EVAL_INPUT_USD_PER_M='0.30'
+$env:EVAL_OUTPUT_USD_PER_M='2.50'
+$env:EVAL_PRICING_SOURCE='https://aistudio.google.com/docs/models/gemini-3.5-flash-lite#pricing'
+npm run eval
+```
+
+The final run used the fixed planning and reference logic, with 40/40 availability-aware successes and 36/40 literal expected outcomes. The four literal exceptions are the same catalogue/budget conflicts described above. The observed violations count covers the independent evaluator checks, and cannot establish hidden-test performance.
+
+The interval is an extra pause between cases and is excluded from case latency. Normal requests still obey the provider's quota and can require a user retry.
+
+<!-- eval-gemini:start -->
+| Gemini 3.5 Flash-Lite, 40 supplied cases | Measured result |
+| --- | ---: |
+| Availability-aware task success | 40 / 40 |
+| Literal expected behavior demonstrated | 36 / 40 |
+| Observed constraint violations | 0 |
+| Mean MCP calls per intent | 3.125 |
+| Mean / p95 end-to-end latency | 1132 / 1674 ms |
+| Estimated standard API cost for this run | $0.0109645 |
+| Estimated cost per successful task | $0.00027411 |
+<!-- eval-gemini:end -->
 
 ## Deploy
 

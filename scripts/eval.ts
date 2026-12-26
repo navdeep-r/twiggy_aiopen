@@ -14,10 +14,13 @@ type Fixture = {
   text: string;
   expect: Record<string, any>;
 };
+const intervalMs = Number(process.env.EVAL_INTERVAL_MS ?? 0);
+if (!Number.isFinite(intervalMs) || intervalMs < 0)
+  throw Error("EVAL_INTERVAL_MS must be nonnegative.");
 const fixtures: Fixture[] = readDataset("intents"),
   restaurants: any[] = readDataset("restaurants"),
   dishes: Dish[] = readDataset("dishes");
-const ratedModel = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+const ratedModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 if (process.env.EVAL_DATABASE_URL)
   process.env.DATABASE_URL = process.env.EVAL_DATABASE_URL;
 else delete process.env.DATABASE_URL;
@@ -96,6 +99,8 @@ function oracle(f: Fixture) {
 const results: any[] = [];
 try {
   for (const f of fixtures) {
+    if (mode() === "gemini" && results.length && intervalMs)
+      await new Promise((resolve) => setTimeout(resolve, intervalMs));
     const began = performance.now();
     let tools = 0,
       inputTokens = 0,
@@ -194,6 +199,14 @@ try {
     } catch (e) {
       detail = (e as Error).message;
     }
+    console.log(
+      "Case " +
+        f.id +
+        ": " +
+        (success && violations === 0 ? "PASS" : "FAIL") +
+        " - " +
+        detail,
+    );
     results.push({
       id: f.id,
       city: f.profile.city,
@@ -228,6 +241,7 @@ const report = {
   mode: mode(),
   model: mode() === "gemini" ? ratedModel : null,
   dataset_sha256: digest.digest("hex"),
+  interval_ms: intervalMs,
   attempts: results.length,
   success: sum("success"),
   literal_pass: sum("literal_pass"),
@@ -238,6 +252,20 @@ const report = {
   p95_latency_ms: results.map((r) => r.latency_ms).sort((a, b) => a - b)[
     Math.ceil(results.length * 0.95) - 1
   ],
+  pricing:
+    mode() === "gemini"
+      ? {
+          input_usd_per_million: process.env.EVAL_INPUT_USD_PER_M
+            ? Number(process.env.EVAL_INPUT_USD_PER_M)
+            : null,
+          output_usd_per_million: process.env.EVAL_OUTPUT_USD_PER_M
+            ? Number(process.env.EVAL_OUTPUT_USD_PER_M)
+            : null,
+          source: process.env.EVAL_PRICING_SOURCE ?? null,
+          basis:
+            "Estimated standard API rates, including reasoning tokens. Actual billing may differ.",
+        }
+      : null,
   model_cost_usd: mode() === "local" ? 0 : costs,
   cost_per_success_usd:
     mode() === "local"

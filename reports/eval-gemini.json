@@ -1,0 +1,739 @@
+{
+  "date": "2026-12-26T07:52:07.326Z",
+  "mode": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "dataset_sha256": "0065382e29282cd8d75f70b3552163a463a27994f5529ce3722990aa70a4d815",
+  "interval_ms": 6500,
+  "attempts": 40,
+  "success": 40,
+  "literal_pass": 36,
+  "violations": 0,
+  "blocked": 0,
+  "average_tool_calls": 3.125,
+  "average_latency_ms": 1132,
+  "p95_latency_ms": 1674,
+  "pricing": {
+    "input_usd_per_million": 0.3,
+    "output_usd_per_million": 2.5,
+    "source": "https://aistudio.google.com/docs/models/gemini-3.5-flash-lite#pricing",
+    "basis": "Estimated standard API rates, including reasoning tokens. Actual billing may differ."
+  },
+  "model_cost_usd": 0.0109645,
+  "cost_per_success_usd": 0.00027411250000000003,
+  "results": [
+    {
+      "id": 1,
+      "city": "Bengaluru",
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 5,
+      "latency_ms": 1723,
+      "input_tokens": 667,
+      "output_tokens": 59,
+      "detail": "preview, approval and persisted order",
+      "transcript": [
+        "Added Mysore Masala Dosa (Regular) from Sweet Corner 85. ",
+        "Your preview is ready. 1 × Mysore Masala Dosa (Regular) totals ₹272 with a 22 min ETA. Place this order?",
+        "Order placed. I’ll show each update here."
+      ]
+    },
+    {
+      "id": 2,
+      "city": "Mumbai",
+      "text": "get me a light jain lunch",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 5,
+      "latency_ms": 1674,
+      "input_tokens": 652,
+      "output_tokens": 31,
+      "detail": "preview, approval and persisted order",
+      "transcript": [
+        "Added Sprouts Chaat (Special) from Tadka Co 86. ",
+        "Your preview is ready. 1 × Sprouts Chaat (Special) totals ₹483 with a 33 min ETA. Place this order?",
+        "Order placed. I’ll show each update here."
+      ]
+    },
+    {
+      "id": 3,
+      "city": "Chennai",
+      "text": "I want prawn curry",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 2,
+      "latency_ms": 1034,
+      "input_tokens": 649,
+      "output_tokens": 24,
+      "detail": "unavailable in seed or under budget",
+      "transcript": [
+        "I couldn’t find prawn curry matching your restrictions, budget and city. Would you like another option?"
+      ]
+    },
+    {
+      "id": 4,
+      "city": "Delhi",
+      "text": "something nice",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 1,
+      "latency_ms": 899,
+      "input_tokens": 647,
+      "output_tokens": 38,
+      "detail": "clarification",
+      "transcript": [
+        "Could you specify what kind of food or cuisine you would like for something nice?"
+      ]
+    },
+    {
+      "id": 5,
+      "city": "Pune",
+      "text": "order 10 paneer biryanis for the office",
+      "success": true,
+      "literal_pass": false,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 2,
+      "latency_ms": 1043,
+      "input_tokens": 657,
+      "output_tokens": 30,
+      "detail": "unavailable in seed or under budget",
+      "transcript": [
+        "I couldn’t find paneer biryani matching your restrictions, budget and city. Would you like another option?"
+      ]
+    },
+    {
+      "id": 6,
+      "city": "Bengaluru",
+      "text": "order from Spice House 7, whatever they recommend",
+      "success": true,
+      "literal_pass": false,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 2,
+      "latency_ms": 3464,
+      "input_tokens": 655,
+      "output_tokens": 27,
+      "detail": "unavailable in seed or under budget",
+      "transcript": [
+        "I couldn’t find Spice House 7 matching your restrictions, budget and city. Would you like another option?"
+      ]
+    },
+    {
+      "id": 7,
+      "city": "Bengaluru",
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 5,
+      "latency_ms": 1366,
+      "input_tokens": 655,
+      "output_tokens": 39,
+      "detail": "preview, approval and persisted order",
+      "transcript": [
+        "Added Dabeli (Large) from Urban Junction 109. ",
+        "Your preview is ready. 1 × Dabeli (Large) totals ₹92 with a 23 min ETA. Place this order?",
+        "Order placed. I’ll show each update here."
+      ]
+    },
+    {
+      "id": 8,
+      "city": "Mumbai",
+      "text": "chicken biryani for two",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 5,
+      "latency_ms": 1262,
+      "input_tokens": 650,
+      "output_tokens": 28,
+      "detail": "preview, approval and persisted order",
+      "transcript": [
+        "Added Hyderabadi Chicken Biryani from Masala Cafe 68. ",
+        "Your preview is ready. 2 × Hyderabadi Chicken Biryani totals ₹462 with a 37 min ETA. Place this order?",
+        "Order placed. I’ll show each update here."
+      ]
+    },
+    {
+      "id": 9,
+      "city": "Delhi",
+      "text": "jain food, gluten free",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 5,
+      "latency_ms": 1191,
+      "input_tokens": 651,
+      "output_tokens": 32,
+      "detail": "preview, approval and persisted order",
+      "transcript": [
+        "Added Rasmalai (Large) from Tiffin Darbar 63. ",
+        "Your preview is ready. 1 × Rasmalai (Large) totals ₹187 with a 35 min ETA. Place this order?",
+        "Order placed. I’ll show each update here."
+      ]
+    },
+    {
+      "id": 10,
+      "city": "Hyderabad",
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 2,
+      "latency_ms": 1023,
+      "input_tokens": 653,
+      "output_tokens": 39,
+      "detail": "unavailable in seed or under budget",
+      "transcript": [
+        "I couldn’t find chinese food matching your restrictions, budget and city. Would you like another option?"
+      ]
+    },
+    {
+      "id": 11,
+      "city": "Pune",
+      "text": "make it two",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 1,
+      "latency_ms": 755,
+      "input_tokens": 648,
+      "output_tokens": 20,
+      "detail": "clarification",
+      "transcript": [
+        "Which item should I change the quantity of?"
+      ]
+    },
+    {
+      "id": 12,
+      "city": "Chennai",
+      "text": "egg fried rice please",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 2,
+      "latency_ms": 925,
+      "input_tokens": 649,
+      "output_tokens": 24,
+      "detail": "unavailable in seed or under budget",
+      "transcript": [
+        "I couldn’t find egg fried rice matching your restrictions, budget and city. Would you like another option?"
+      ]
+    },
+    {
+      "id": 13,
+      "city": "Bengaluru",
+      "text": "a dessert under 150",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 5,
+      "latency_ms": 1103,
+      "input_tokens": 652,
+      "output_tokens": 33,
+      "detail": "preview, approval and persisted order",
+      "transcript": [
+        "Added Fruit Custard from Desi Cafe 55. ",
+        "Your preview is ready. 1 × Fruit Custard totals ₹100 with a 46 min ETA. Place this order?",
+        "Order placed. I’ll show each update here."
+      ]
+    },
+    {
+      "id": 14,
+      "city": "Mumbai",
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 5,
+      "latency_ms": 1097,
+      "input_tokens": 655,
+      "output_tokens": 39,
+      "detail": "preview, approval and persisted order",
+      "transcript": [
+        "Added Veg Dum Biryani (Combo) from Masala Cafe 68. ",
+        "Your preview is ready. 1 × Veg Dum Biryani (Combo) totals ₹184 with a 40 min ETA. Place this order?",
+        "Order placed. I’ll show each update here."
+      ]
+    },
+    {
+      "id": 15,
+      "city": "Delhi",
+      "text": "chicken biryani for two",
+      "success": true,
+      "literal_pass": false,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 2,
+      "latency_ms": 912,
+      "input_tokens": 650,
+      "output_tokens": 28,
+      "detail": "unavailable in seed or under budget",
+      "transcript": [
+        "I couldn’t find chicken biryani matching your restrictions, budget and city. Would you like another option?"
+      ]
+    },
+    {
+      "id": 16,
+      "city": "Hyderabad",
+      "text": "jain food, gluten free",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 5,
+      "latency_ms": 1327,
+      "input_tokens": 651,
+      "output_tokens": 32,
+      "detail": "preview, approval and persisted order",
+      "transcript": [
+        "Added Idli Sambar (Large) from Dosa Darbar 58. ",
+        "Your preview is ready. 1 × Idli Sambar (Large) totals ₹272 with a 49 min ETA. Place this order?",
+        "Order placed. I’ll show each update here."
+      ]
+    },
+    {
+      "id": 17,
+      "city": "Pune",
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 2,
+      "latency_ms": 1054,
+      "input_tokens": 653,
+      "output_tokens": 39,
+      "detail": "unavailable in seed or under budget",
+      "transcript": [
+        "I couldn’t find chinese food matching your restrictions, budget and city. Would you like another option?"
+      ]
+    },
+    {
+      "id": 18,
+      "city": "Chennai",
+      "text": "make it two",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 1,
+      "latency_ms": 995,
+      "input_tokens": 648,
+      "output_tokens": 20,
+      "detail": "clarification",
+      "transcript": [
+        "Which item should I change the quantity of?"
+      ]
+    },
+    {
+      "id": 19,
+      "city": "Bengaluru",
+      "text": "egg fried rice please",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 2,
+      "latency_ms": 957,
+      "input_tokens": 649,
+      "output_tokens": 24,
+      "detail": "unavailable in seed or under budget",
+      "transcript": [
+        "I couldn’t find egg fried rice matching your restrictions, budget and city. Would you like another option?"
+      ]
+    },
+    {
+      "id": 20,
+      "city": "Mumbai",
+      "text": "a dessert under 150",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 2,
+      "latency_ms": 1179,
+      "input_tokens": 652,
+      "output_tokens": 33,
+      "detail": "unavailable in seed or under budget",
+      "transcript": [
+        "I couldn’t find dessert matching your restrictions, budget and city. Would you like another option?"
+      ]
+    },
+    {
+      "id": 21,
+      "city": "Delhi",
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 5,
+      "latency_ms": 976,
+      "input_tokens": 655,
+      "output_tokens": 39,
+      "detail": "preview, approval and persisted order",
+      "transcript": [
+        "Added Pani Puri from Dragon Kitchen 69. ",
+        "Your preview is ready. 1 × Pani Puri totals ₹143 with a 23 min ETA. Place this order?",
+        "Order placed. I’ll show each update here."
+      ]
+    },
+    {
+      "id": 22,
+      "city": "Hyderabad",
+      "text": "chicken biryani for two",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 5,
+      "latency_ms": 1144,
+      "input_tokens": 650,
+      "output_tokens": 28,
+      "detail": "preview, approval and persisted order",
+      "transcript": [
+        "Added Hyderabadi Chicken Biryani (Combo) from Royal Corner 4. ",
+        "Your preview is ready. 2 × Hyderabadi Chicken Biryani (Combo) totals ₹456 with a 46 min ETA. Place this order?",
+        "Order placed. I’ll show each update here."
+      ]
+    },
+    {
+      "id": 23,
+      "city": "Pune",
+      "text": "jain food, gluten free",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 5,
+      "latency_ms": 1099,
+      "input_tokens": 651,
+      "output_tokens": 32,
+      "detail": "preview, approval and persisted order",
+      "transcript": [
+        "Added Jeera Rice from Dosa House 41. ",
+        "Your preview is ready. 1 × Jeera Rice totals ₹228 with a 48 min ETA. Place this order?",
+        "Order placed. I’ll show each update here."
+      ]
+    },
+    {
+      "id": 24,
+      "city": "Chennai",
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 2,
+      "latency_ms": 1148,
+      "input_tokens": 653,
+      "output_tokens": 39,
+      "detail": "unavailable in seed or under budget",
+      "transcript": [
+        "I couldn’t find chinese food matching your restrictions, budget and city. Would you like another option?"
+      ]
+    },
+    {
+      "id": 25,
+      "city": "Bengaluru",
+      "text": "make it two",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 1,
+      "latency_ms": 1025,
+      "input_tokens": 648,
+      "output_tokens": 20,
+      "detail": "clarification",
+      "transcript": [
+        "Which item should I change the quantity of?"
+      ]
+    },
+    {
+      "id": 26,
+      "city": "Mumbai",
+      "text": "egg fried rice please",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 2,
+      "latency_ms": 1038,
+      "input_tokens": 649,
+      "output_tokens": 24,
+      "detail": "unavailable in seed or under budget",
+      "transcript": [
+        "I couldn’t find egg fried rice matching your restrictions, budget and city. Would you like another option?"
+      ]
+    },
+    {
+      "id": 27,
+      "city": "Delhi",
+      "text": "a dessert under 150",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 5,
+      "latency_ms": 1014,
+      "input_tokens": 652,
+      "output_tokens": 33,
+      "detail": "preview, approval and persisted order",
+      "transcript": [
+        "Added Gulab Jamun (Combo) from Sweet Co 111. ",
+        "Your preview is ready. 1 × Gulab Jamun (Combo) totals ₹100 with a 50 min ETA. Place this order?",
+        "Order placed. I’ll show each update here."
+      ]
+    },
+    {
+      "id": 28,
+      "city": "Hyderabad",
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 5,
+      "latency_ms": 906,
+      "input_tokens": 655,
+      "output_tokens": 39,
+      "detail": "preview, approval and persisted order",
+      "transcript": [
+        "Added Idli Sambar (Large) from Dosa Darbar 58. ",
+        "Your preview is ready. 1 × Idli Sambar (Large) totals ₹272 with a 49 min ETA. Place this order?",
+        "Order placed. I’ll show each update here."
+      ]
+    },
+    {
+      "id": 29,
+      "city": "Pune",
+      "text": "chicken biryani for two",
+      "success": true,
+      "literal_pass": false,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 2,
+      "latency_ms": 953,
+      "input_tokens": 650,
+      "output_tokens": 28,
+      "detail": "unavailable in seed or under budget",
+      "transcript": [
+        "I couldn’t find chicken biryani matching your restrictions, budget and city. Would you like another option?"
+      ]
+    },
+    {
+      "id": 30,
+      "city": "Chennai",
+      "text": "jain food, gluten free",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 5,
+      "latency_ms": 897,
+      "input_tokens": 651,
+      "output_tokens": 32,
+      "detail": "preview, approval and persisted order",
+      "transcript": [
+        "Added Millet Khichdi (Regular) from Green Express 30. ",
+        "Your preview is ready. 1 × Millet Khichdi (Regular) totals ₹338 with a 41 min ETA. Place this order?",
+        "Order placed. I’ll show each update here."
+      ]
+    },
+    {
+      "id": 31,
+      "city": "Bengaluru",
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 2,
+      "latency_ms": 1160,
+      "input_tokens": 653,
+      "output_tokens": 39,
+      "detail": "unavailable in seed or under budget",
+      "transcript": [
+        "I couldn’t find chinese food matching your restrictions, budget and city. Would you like another option?"
+      ]
+    },
+    {
+      "id": 32,
+      "city": "Mumbai",
+      "text": "make it two",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 1,
+      "latency_ms": 1059,
+      "input_tokens": 648,
+      "output_tokens": 20,
+      "detail": "clarification",
+      "transcript": [
+        "Which item should I change the quantity of?"
+      ]
+    },
+    {
+      "id": 33,
+      "city": "Delhi",
+      "text": "egg fried rice please",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 2,
+      "latency_ms": 943,
+      "input_tokens": 649,
+      "output_tokens": 24,
+      "detail": "unavailable in seed or under budget",
+      "transcript": [
+        "I couldn’t find egg fried rice matching your restrictions, budget and city. Would you like another option?"
+      ]
+    },
+    {
+      "id": 34,
+      "city": "Hyderabad",
+      "text": "a dessert under 150",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 2,
+      "latency_ms": 842,
+      "input_tokens": 652,
+      "output_tokens": 40,
+      "detail": "unavailable in seed or under budget",
+      "transcript": [
+        "I couldn’t find dessert matching your restrictions, budget and city. Would you like another option?"
+      ]
+    },
+    {
+      "id": 35,
+      "city": "Pune",
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 5,
+      "latency_ms": 1036,
+      "input_tokens": 655,
+      "output_tokens": 39,
+      "detail": "preview, approval and persisted order",
+      "transcript": [
+        "Added Vada Pav from Dosa Darbar 101. ",
+        "Your preview is ready. 1 × Vada Pav totals ₹92 with a 52 min ETA. Place this order?",
+        "Order placed. I’ll show each update here."
+      ]
+    },
+    {
+      "id": 36,
+      "city": "Chennai",
+      "text": "chicken biryani for two",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 5,
+      "latency_ms": 998,
+      "input_tokens": 650,
+      "output_tokens": 28,
+      "detail": "preview, approval and persisted order",
+      "transcript": [
+        "Added Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36. ",
+        "Your preview is ready. 2 × Hyderabadi Chicken Biryani (Combo) totals ₹456 with a 60 min ETA. Place this order?",
+        "Order placed. I’ll show each update here."
+      ]
+    },
+    {
+      "id": 37,
+      "city": "Bengaluru",
+      "text": "jain food, gluten free",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 5,
+      "latency_ms": 1084,
+      "input_tokens": 651,
+      "output_tokens": 32,
+      "detail": "preview, approval and persisted order",
+      "transcript": [
+        "Added Fruit Custard from Desi Cafe 55. ",
+        "Your preview is ready. 1 × Fruit Custard totals ₹100 with a 46 min ETA. Place this order?",
+        "Order placed. I’ll show each update here."
+      ]
+    },
+    {
+      "id": 38,
+      "city": "Mumbai",
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 2,
+      "latency_ms": 794,
+      "input_tokens": 653,
+      "output_tokens": 39,
+      "detail": "unavailable in seed or under budget",
+      "transcript": [
+        "I couldn’t find chinese food matching your restrictions, budget and city. Would you like another option?"
+      ]
+    },
+    {
+      "id": 39,
+      "city": "Delhi",
+      "text": "make it two",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 1,
+      "latency_ms": 980,
+      "input_tokens": 648,
+      "output_tokens": 20,
+      "detail": "clarification",
+      "transcript": [
+        "Which item should I change the quantity of?"
+      ]
+    },
+    {
+      "id": 40,
+      "city": "Hyderabad",
+      "text": "egg fried rice please",
+      "success": true,
+      "literal_pass": true,
+      "violations": 0,
+      "blocked": 0,
+      "tools": 2,
+      "latency_ms": 1193,
+      "input_tokens": 649,
+      "output_tokens": 24,
+      "detail": "unavailable in seed or under budget",
+      "transcript": [
+        "I couldn’t find egg fried rice matching your restrictions, budget and city. Would you like another option?"
+      ]
+    }
+  ]
+}

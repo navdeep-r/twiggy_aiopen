@@ -12,7 +12,8 @@
     "build": "tsc --noEmit && vite build",
     "test": "tsx --test tests/commerce.test.ts tests/dialogue.test.ts",
     "eval": "tsx scripts/eval.ts",
-    "test:browser": "tsx tests/browser.ts"
+    "test:browser": "tsx tests/browser.ts",
+    "test:live": "tsx tests/live.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^2.0.0",
