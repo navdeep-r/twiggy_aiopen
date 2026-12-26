@@ -314,6 +314,31 @@ function Account({
     </div>
   );
 }
+function mealIdea() {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      hourCycle: "h23",
+    }).format(new Date()),
+  );
+  const meal =
+    hour < 6
+      ? "Late-night bite"
+      : hour < 11
+        ? "Breakfast"
+        : hour < 16
+          ? "Lunch"
+          : hour < 19
+            ? "Evening snack"
+            : "Dinner";
+  return [
+    "03",
+    meal + " ideas",
+    "Show me light " + meal.toLowerCase() + " options",
+    "leaf",
+  ];
+}
 const ideas = [
   [
     "01",
@@ -322,9 +347,16 @@ const ideas = [
     "chilli",
   ],
   ["02", "Something sweet", "Find a dessert under ₹150", "sweet"],
-  ["03", "Keep it light", "Get me a light Jain lunch", "leaf"],
+  mealIdea(),
 ];
 function App() {
+  const [invite, setInvite] = useState("");
+  const groupId = new URLSearchParams(location.hash.slice(1)).get("group");
+  const [group, setGroup] = useState<{
+    version: number;
+    dishes: Dish[];
+    restaurant: string;
+  } | null>(null);
   const [user, U] = useState<User | null>(null),
     [cart, C] = useState<Cart | null>(null),
     [orders, O] = useState<Order[]>([]),
@@ -522,6 +554,55 @@ function App() {
           <span className="pin">●</span> Delivering in{" "}
           <button onClick={() => M(true)}>{user?.city ?? "Bengaluru"} ⌄</button>
         </div>
+        {groupId && (
+          <section className="notice">
+            <h2>Group order</h2>
+            {group ? (
+              <>
+                <p>
+                  Add a dish from {group.restaurant}. The host reviews and
+                  places the order.
+                </p>
+                {group.dishes.map((d) => (
+                  <button
+                    key={d.id}
+                    onClick={async () => {
+                      try {
+                        const g = await api("/api/groups/" + groupId, {
+                          dish_id: d.id,
+                          version: group.version,
+                        });
+                        setGroup(g);
+                        N(d.name + " added to the group cart.");
+                      } catch (e) {
+                        N((e as Error).message);
+                        setGroup(null);
+                      }
+                    }}
+                  >
+                    {d.name} · {rupees(d.price)} ＋
+                  </button>
+                ))}
+                {!group.dishes.length && (
+                  <p>No matching dishes fit the remaining budget.</p>
+                )}
+              </>
+            ) : (
+              <button
+                onClick={async () => {
+                  try {
+                    await ensure();
+                    setGroup(await api("/api/groups/" + groupId));
+                  } catch (e) {
+                    N((e as Error).message);
+                  }
+                }}
+              >
+                View eligible dishes
+              </button>
+            )}
+          </section>
+        )}
         {notice && (
           <div role="alert" className="notice">
             {notice}
@@ -789,6 +870,44 @@ function App() {
                 >
                   Review order
                 </button>
+                <button
+                  className="plain"
+                  onClick={async () => {
+                    try {
+                      const result = await api("/api/groups", {});
+                      setInvite(location.origin + "/#group=" + result.id);
+                    } catch (e) {
+                      N((e as Error).message);
+                    }
+                  }}
+                >
+                  Invite friends
+                </button>
+                {invite && (
+                  <div className="pref">
+                    <label>
+                      Share this group link
+                      <input
+                        readOnly
+                        value={invite}
+                        onFocus={(e) => e.target.select()}
+                      />
+                    </label>
+                    <button
+                      onClick={async () => {
+                        try {
+                          await api("/api/groups", {}, "DELETE");
+                          setInvite("");
+                          N("Group link closed.");
+                        } catch (e) {
+                          N((e as Error).message);
+                        }
+                      }}
+                    >
+                      Close link
+                    </button>
+                  </div>
+                )}
               </>
             ) : (
               <div className="empty">

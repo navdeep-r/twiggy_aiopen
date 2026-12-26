@@ -71,7 +71,7 @@ The browser check uses an installed Chromium-based browser; set `BROWSER_PATH` i
 | Literal expected behavior demonstrated | 36 / 40 |
 | Observed constraint violations | 0 |
 | Mean MCP calls per intent | 3.125 |
-| Mean / p95 end-to-end latency | 422 / 1143 ms |
+| Mean / p95 end-to-end latency | 71 / 131 ms |
 | Model cost | $0 |
 <!-- eval-local:end -->
 
@@ -122,3 +122,19 @@ The Dockerfile builds the web client and starts the Node service. Railway settin
 For browser OAuth connectors, configure Supabase as the authorization server, register the intended client/redirects, and issue access tokens for the Twiggy MCP resource. Resource metadata is served at `/.well-known/oauth-protected-resource/mcp`. The service verifies the user via Supabase Auth and checks the MCP resource audience. Bearer authentication and Inspector discovery were exercised locally. Hosted OAuth setup and individual consumer assistants require verification with the deployed origin.
 
 See [architecture and policy decisions](ARCHITECTURE.md) for the checkout transaction, ETA, simulator and service boundaries.
+
+
+## Local brief checklist
+
+| Brief | Local implementation and verification |
+| --- | --- |
+| M1–M2 | Account and profile UI, authenticated commerce routes, original seed IDs, filtered menus, cart ownership, ETA, cancellation and persistent lifecycle simulator. Covered by HTTP and browser checks. |
+| M3 | Eight typed tools at /mcp. Inspector discovered all eight locally. Tests exercise quotes, expiration, edits, retries and cross-user access. |
+| M4–M5 | Genie calls the same MCP endpoint. Chat tests cover references, safe edits, ambiguous requests, a preview before checkout, and separate high-value approval. The server checks profile restrictions on mutations and omits raw restaurant descriptions. |
+| M6 | Reproducible 40-case evaluations and measured results above. |
+| G1–G3 | Streamed tool events and receipts, reorder from the latest delivered order, and authenticated SSE status updates. |
+| Bonus | Browser speech input and read-aloud, selected Hinglish requests, invitation-based group orders and suggestions based on India time. |
+
+To try a group order, add the first dish and select **Invite friends**. Open the link in a second browser profile on the same computer for a local demo. The guest selects **View eligible dishes** and adds a dish to the host’s cart. The host sees the update, reviews a new quote and approves checkout. A link lasts one hour and the host can close it early. The displayed choices use the host restaurant, remaining budget and both sets of meal restrictions.
+
+Public repository creation, public HTTPS deployment and hosted-client sign-in are pending until publication is requested.

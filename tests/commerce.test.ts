@@ -45,6 +45,65 @@ test("real Streamable HTTP, isolated accounts, atomic checkout and order simulat
       ? JSON.parse((r.content as any[])[0].text)
       : (r.structuredContent as any);
   };
+  await t.test(
+    "friends can contribute through a scoped invitation; only the host can check out",
+    async () => {
+      await call("add_to_cart", { dish_id: "D0001" });
+      const quote = await call("preview_order");
+      const invite = await (await post("/api/groups", {}, token)).json();
+      const route = "/api/groups/" + invite.id;
+      const view = () =>
+        fetch(base + route, { headers: { Authorization: "Bearer " + other } });
+      assert.equal((await fetch(base + route)).status, 401);
+      const options = await (await view()).json();
+      assert.ok(options.dishes.length);
+      assert.equal(options.address, undefined);
+      const contribution = {
+        dish_id: options.dishes[0].id,
+        version: options.version,
+      };
+      assert.equal((await post(route, contribution, other)).status, 200);
+      assert.equal((await post(route, contribution, other)).status, 409);
+      assert.equal((await call("view_cart", {}, d)).items.length, 0);
+      assert.equal(
+        (await call("place_order", { confirmation_id: quote.confirmation_id }))
+          .code,
+        "STALE_PREVIEW",
+      );
+      const fresh = await call("preview_order");
+      assert.equal(
+        (
+          await call(
+            "place_order",
+            { confirmation_id: fresh.confirmation_id },
+            d,
+          )
+        ).code,
+        "INVALID_CONFIRMATION",
+      );
+      assert.ok(
+        (await call("place_order", { confirmation_id: fresh.confirmation_id }))
+          .order_id,
+      );
+      assert.equal((await view()).status, 404);
+    },
+  );
+  await t.test(
+    "swapping into an existing cart line preserves both quantities",
+    async () => {
+      await call("add_to_cart", { dish_id: "D0001" });
+      await call("add_to_cart", { dish_id: "D0003", quantity: 2 });
+      const swapped = await call("add_to_cart", {
+        operation: "swap",
+        replace_dish_id: "D0001",
+        dish_id: "D0003",
+        quantity: 1,
+      });
+      assert.equal(swapped.items.length, 1);
+      assert.equal(swapped.items[0].quantity, 3);
+      await call("add_to_cart", { operation: "remove", dish_id: "D0003" });
+    },
+  );
   assert.equal((await c.listTools()).tools.length, 8);
   assert.equal((await post("/mcp", {})).status, 401);
   assert.ok((await call("get_menu", { restaurant_id: "R001" })).dishes.length);

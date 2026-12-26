@@ -21,6 +21,7 @@ import { approveHighValue, tick } from "./commerce";
 import { Fault, reject, profileSchema } from "./schema";
 import { evalToken, login, bearer, principal, revoke, session } from "./auth";
 import { handleMcp, invoke, operations, type ToolName } from "./tools";
+import { groupRoutes } from "./groups";
 import { chat, mode } from "./genie";
 const names = Object.keys(operations) as ToolName[];
 const authenticated = (req: Request) => principal(bearer(req));
@@ -71,6 +72,7 @@ export async function start(port = Number(process.env.PORT ?? 3000)) {
     }
     next();
   });
+  groupRoutes(app, authenticated);
   app.get("/health", (_req, res) => res.json({ ok: true, agent: mode() }));
   app.post("/api/eval/token", limit, async (req, res) =>
     res
@@ -109,7 +111,7 @@ export async function start(port = Number(process.env.PORT ?? 3000)) {
     await database().transaction(async (tx) => {
       await lockUser(tx, id);
       await tx.execute(
-        sql`update users set profile=${json(p)},version=version+1,dialog=dialog-'quote' where id=${id}`,
+        sql`update users set group_id=null,profile=${json(p)},version=version+1,dialog=dialog-'quote' where id=${id}`,
       );
     });
     res.json(p);

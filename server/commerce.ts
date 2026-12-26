@@ -212,7 +212,7 @@ export async function changeCart(
       );
     const n =
       a.quantity +
-      (a.operation === "add"
+      (a.operation === "add" || a.operation === "swap"
         ? (remaining.items.find((l) => l.dish.id === a.dish_id)?.quantity ?? 0)
         : 0);
     if (n > 100) reject("QUANTITY_LIMIT", "Maximum 100 per item.");
@@ -226,7 +226,7 @@ export async function changeCart(
     await validate(tx, u.profile, next);
   if (!next.items.length) next.constraints = {};
   await tx.execute(
-    sql`update users set version=${next.version},limits=${json(next.constraints)} where id=${id}`,
+    sql`update users set group_id=case when ${!next.items.length} then null else group_id end,version=${next.version},limits=${json(next.constraints)} where id=${id}`,
   );
   return next;
 }
@@ -309,7 +309,7 @@ export async function place(tx: Query, id: string, u: UserState, qid: string) {
   );
   await tx.execute(sql`delete from cart_lines where owner=${id}`);
   await tx.execute(
-    sql`update users set limits='{}',version=version+1 where id=${id}`,
+    sql`update users set group_id=null,limits='{}',version=version+1 where id=${id}`,
   );
   return track(tx, id, oid);
 }

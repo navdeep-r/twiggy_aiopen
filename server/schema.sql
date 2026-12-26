@@ -9,3 +9,6 @@ CREATE TABLE IF NOT EXISTS orders(id uuid PRIMARY KEY,owner uuid NOT NULL REFERE
 CREATE TABLE IF NOT EXISTS order_events(order_id uuid REFERENCES orders(id),status text NOT NULL,at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(order_id,status));
 CREATE INDEX IF NOT EXISTS orders_due ON orders(due_at);
 CREATE INDEX IF NOT EXISTS orders_owner ON orders(owner,created_at);
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS group_id uuid UNIQUE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS group_expires timestamptz;

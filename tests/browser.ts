@@ -81,6 +81,24 @@ try {
     path: ".local/browser-check/mobile.png",
     fullPage: true,
   });
+  const currentProfile = await (await page.request.get(base + "/api/profile")).json();
+  assert.ok((await page.request.put(base + "/api/profile", {data: {...currentProfile,budget:2000}})).ok());
+  assert.ok((await page.request.post(base + "/api/commerce/add_to_cart",{data:{dish_id:"D0001"}})).ok());
+  await page.getByRole("button",{name:"Invite friends"}).click();
+  const inviteUrl = await page.getByLabel("Share this group link").inputValue();
+  const guest = await context.browser()!.newContext();
+  try {
+    const friend = await guest.newPage();
+    await friend.goto(inviteUrl);
+    await friend.getByRole("button",{name:"View eligible dishes"}).click();
+    await friend.getByRole("button",{name:/₹.*＋/}).first().click();
+    await friend.getByRole("alert").getByText(/added to the group cart/).waitFor();
+    await page.locator(".asidehead").getByText("2 items").waitFor();
+    await page.getByRole("button",{name:"Close link"}).click();
+    await friend.reload();
+    await friend.getByRole("button",{name:"View eligible dishes"}).click();
+    await friend.getByRole("alert").getByText(/expired or was closed/).waitFor();
+  } finally { await guest.close(); }
   assert.deepEqual(errors, []);
   console.log(
     "Browser passed: guest ordering, budget, preview, checkout, cancellation, signup, login, mobile layout.",
