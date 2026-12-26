@@ -99,20 +99,20 @@ $env:EVAL_PRICING_SOURCE='https://aistudio.google.com/docs/models/gemini-3.5-fla
 npm run eval
 ```
 
-The final run used the fixed planning and reference logic, with 40/40 availability-aware successes and 36/40 literal expected outcomes. The four literal exceptions are the same catalogue/budget conflicts described above. The observed violations count covers the independent evaluator checks, and cannot establish hidden-test performance.
+The latest run inspected all 57 attempted chat turns, including a provider fallback. Case 4 selected food instead of clarifying “something nice.” Case 8 selected one portion for a two-portion request. The evaluator counted this quantity mismatch in both the cart and the placed order. Case 26 used a fallback and failed the primary-model criterion. The four catalogue and budget exceptions described above also apply to the literal score.
 
 The interval is an extra pause between cases and is excluded from case latency. Normal requests still obey the provider's quota and can require a user retry.
 
 <!-- eval-gemini:start -->
 | Gemini 3.5 Flash-Lite, 40 supplied cases | Measured result |
 | --- | ---: |
-| Availability-aware task success | 40 / 40 |
-| Literal expected behavior demonstrated | 36 / 40 |
-| Observed constraint violations | 0 |
-| Mean MCP calls per intent | 3.125 |
-| Mean / p95 end-to-end latency | 1132 / 1674 ms |
-| Estimated standard API cost for this run | $0.0109645 |
-| Estimated cost per successful task | $0.00027411 |
+| Availability-aware task success | 37 / 40 |
+| Literal expected behavior demonstrated | 33 / 40 |
+| Observed constraint findings across inspected snapshots | 2 |
+| Mean MCP calls per intent | 3.2 |
+| Mean / p95 latency | 2077 / 4723 ms |
+| Estimated standard API cost for this run | USD 0.0106723 |
+| Estimated cost per successful task | USD 0.00028844 |
 <!-- eval-gemini:end -->
 
 ## Deploy
@@ -145,3 +145,5 @@ Public repository creation, public HTTPS deployment and hosted-client sign-in ar
 Gemini is the primary planner when its key is present. To enable the optional NVIDIA backup, set NVIDIA_API_KEY in the local .env and restart. NVIDIA_MODEL can override the default nvidia/nemotron-3.5-super-vl-120b-a12b. The hosted NVIDIA endpoint receives the meal request and minimal cart context only when selected. If available model providers fail, Genie uses the local planner. Commerce errors return directly and checkout still requires approval. The evaluator flags provider fallback as a primary-model failure.
 
 The live browser check verified a Gemini-planned host cart, a second guest session contributing through an invite, the host cart update and revocation of the invite. Fault-injection tests exercised both fallback transitions. Live NVIDIA inference requires a configured NVIDIA key.
+
+A Genie checkout approval applies to the immediately preceding preview. An intervening non-approval turn retires the pending quote, including a failed swap. Ask for a fresh preview and approve it to order the retained basket. The runner inspects cart and order snapshots after each attempted chat turn. Run the isolated error/fallback inspection regression with `node --import tsx tests/eval-inspection.mjs`.

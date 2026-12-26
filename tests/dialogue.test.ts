@@ -33,6 +33,50 @@ test("held-out turns retain exclusions, handle a swap, and bind the second appro
       .trim()
       .split("\n")
       .map((s) => JSON.parse(s));
+  await t.test(
+    "failed swap retires the quote until a fresh preview is approved",
+    async () => {
+      await call("add_to_cart", { dish_id: "D0001" });
+      const original = (await chat("checkout")).find(
+        (e) => e.type === "preview",
+      );
+      const failed = await chat("swap the dosa for unicorn soup");
+      assert.ok(
+        failed.some(
+          (e) => e.type === "text" && e.text.includes("couldn’t find"),
+        ),
+      );
+      assert.deepEqual((await call("view_cart")).items, original.cart.items);
+      const premature = await chat("yes");
+      assert.ok(
+        premature.some(
+          (e) => e.type === "text" && e.text.includes("no active preview"),
+        ),
+      );
+      const orders = async () =>
+        (
+          await (
+            await fetch(base + "/api/orders", {
+              headers: { Authorization: "Bearer " + token },
+            })
+          ).json()
+        ).orders;
+      assert.equal((await orders()).length, 0);
+      const old = await fetch(base + "/api/commerce/place_order", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ confirmation_id: original.confirmation_id }),
+      });
+      assert.equal((await old.json()).code, "CONFIRMATION_EXPIRED");
+      const fresh = (await chat("checkout")).find((e) => e.type === "preview");
+      assert.notEqual(fresh.confirmation_id, original.confirmation_id);
+      assert.ok((await chat("yes")).some((e) => e.type === "order"));
+      assert.equal((await orders()).length, 1);
+    },
+  );
   const first = await chat(
     "something spicy under ₹300 with no peanuts within 30 minutes",
   );

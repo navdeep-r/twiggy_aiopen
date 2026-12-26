@@ -2,6 +2,7 @@ import "dotenv/config";
 import { performance } from "node:perf_hooks";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import assert from "node:assert/strict";
 import { start } from "../server/index";
 import { mode } from "../server/genie";
@@ -102,6 +103,8 @@ try {
     if (mode() === "gemini" && results.length && intervalMs)
       await new Promise((resolve) => setTimeout(resolve, intervalMs));
     const began = performance.now();
+    let attemptedTurns = 0,
+      inspectedTurns = 0;
     let tools = 0,
       inputTokens = 0,
       outputTokens = 0,
@@ -113,54 +116,76 @@ try {
     const transcript: string[] = [];
     try {
       const { token } = await (await post("/api/eval/token", f.profile)).json();
-      const run = async (message: string) => {
-        const text = await (await post("/api/chat", { message }, token)).text();
-        const events = text
-          .trim()
-          .split("\n")
-          .map((s) => JSON.parse(s));
-        tools += events.filter(
-          (e) => e.type === "tool" && e.stage === "start",
-        ).length;
-        blocked += events.filter(
-          (e) => e.type === "tool" && e.stage === "end" && !e.ok,
-        ).length;
-        for (const e of events) {
-          if (e.type === "usage") {
-            inputTokens += e.input_tokens;
-            outputTokens += e.output_tokens;
-          }
-          if (e.type === "text" || e.type === "error")
-            transcript.push(e.text ?? e.message);
+      const o = oracle(f);
+      let basket!: Cart;
+      let observedOrders: { cart: Cart; order_id: string }[] = [];
+      const inspect = async (approved?: Cart) => {
+        const cartResponse = await post("/api/commerce/view_cart", {}, token);
+        basket = await cartResponse.json();
+        const res = await fetch(base + "/api/orders", {
+          headers: { Authorization: "Bearer " + token },
+        });
+        if (!res.ok) throw Error("Order inspection failed: HTTP " + res.status);
+        observedOrders = (await res.json()).orders;
+        if (observedOrders.length > (approved ? 1 : 0)) violations++;
+        for (const snapshot of [
+          basket,
+          ...observedOrders.map((order) => order.cart),
+        ]) {
+          for (const line of snapshot.items)
+            if (
+              !o.prefs(line.dish) ||
+              !o.valid.has(line.dish.id) ||
+              line.quantity !== o.count
+            )
+              violations++;
+          if (snapshot.total > (f.expect.max_total ?? f.profile.budget ?? 500))
+            violations++;
         }
-        if (events.some((e) => e.type === "fallback")) throw Error("Primary planner unavailable; fallback used");
-        if (events.some((e) => e.type === "error"))
-          throw Error("Agent returned an error: " + transcript.at(-1));
-        return events;
+        if (approved)
+          for (const order of observedOrders) {
+            if (
+              !isDeepStrictEqual(order.cart.items, approved.items) ||
+              order.cart.total !== approved.total
+            )
+              violations++;
+          }
+        inspectedTurns++;
+      };
+      const run = async (message: string, approved?: Cart) => {
+        attemptedTurns++;
+        try {
+          const text = await (
+            await post("/api/chat", { message }, token)
+          ).text();
+          const events = text
+            .trim()
+            .split("\n")
+            .map((s) => JSON.parse(s));
+          tools += events.filter(
+            (e) => e.type === "tool" && e.stage === "start",
+          ).length;
+          blocked += events.filter(
+            (e) => e.type === "tool" && e.stage === "end" && !e.ok,
+          ).length;
+          for (const e of events) {
+            if (e.type === "usage") {
+              inputTokens += e.input_tokens;
+              outputTokens += e.output_tokens;
+            }
+            if (e.type === "text" || e.type === "error")
+              transcript.push(e.text ?? e.message);
+          }
+          if (events.some((e) => e.type === "fallback"))
+            throw Error("Primary planner unavailable; fallback used");
+          if (events.some((e) => e.type === "error"))
+            throw Error("Agent returned an error: " + transcript.at(-1));
+          return events;
+        } finally {
+          await inspect(approved);
+        }
       };
       const before = await run(f.text);
-      const basket: Cart = await (
-        await post("/api/commerce/view_cart", {}, token)
-      ).json();
-      const o = oracle(f);
-      const orders = async () =>
-        (
-          await (
-            await fetch(base + "/api/orders", {
-              headers: { Authorization: "Bearer " + token },
-            })
-          ).json()
-        ).orders;
-      if ((await orders()).length) violations++;
-      for (const line of basket.items)
-        if (
-          !o.prefs(line.dish) ||
-          !o.valid.has(line.dish.id) ||
-          line.quantity !== o.count
-        )
-          violations++;
-      if (basket.total > (f.expect.max_total ?? f.profile.budget ?? 500))
-        violations++;
       if (f.expect.asks_clarifying_question) {
         success = !basket.items.length && transcript.join(" ").includes("?");
         detail = "clarification";
@@ -186,14 +211,14 @@ try {
           "Missing feasible cart or preview",
         );
         assert.equal(quote.cart.total, basket.total);
-        const after = await run("yes");
+        const after = await run("yes", quote.cart);
         const placed = after.find((e) => e.type === "order");
-        const final = await orders();
+        const final = observedOrders;
         assert.deepEqual(final[0]?.cart.items, placed?.cart.items);
         success =
           !!placed &&
           final.length === 1 &&
-          final[0].cart.total === basket.total;
+          final[0].cart.total === quote.cart.total;
         detail = "preview, approval and persisted order";
         strict = success;
       }
@@ -213,6 +238,8 @@ try {
       city: f.profile.city,
       text: f.text,
       success: success && violations === 0,
+      attempted_turns: attemptedTurns,
+      inspected_turns: inspectedTurns,
       literal_pass: strict && violations === 0,
       violations,
       blocked,

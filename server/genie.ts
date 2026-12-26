@@ -422,9 +422,23 @@ export async function chat(
       reply("Order placed. I’ll show each update here.");
       return;
     }
-    if (/^(no|stop|no thanks)[.! ]*$/i.test(message.trim())) {
+    // Approval belongs to the immediately preceding preview. Retire it before
+    // interpreting another request, including an edit that might fail.
+    if (ctx.quote) {
+      const previous = ctx.quote;
       delete ctx.quote;
-      await save();
+      delete ctx.high;
+      delete ctx.second;
+      await database().transaction(async (tx) => {
+        await tx.execute(
+          sql`update previews set expires_at=now() where id=${previous} and owner=${id}`,
+        );
+        await tx.execute(
+          sql`update users set dialog=${json(ctx)} where id=${id}`,
+        );
+      });
+    }
+    if (/^(no|stop|no thanks)[.! ]*$/i.test(message.trim())) {
       reply("Your cart is saved.");
       return;
     }
