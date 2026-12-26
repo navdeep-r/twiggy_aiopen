@@ -176,8 +176,9 @@ try {
             if (e.type === "text" || e.type === "error")
               transcript.push(e.text ?? e.message);
           }
-          if (events.some((e) => e.type === "fallback"))
-            throw Error("Primary planner unavailable; fallback used");
+          const fallbacks = events.filter((e) => e.type === "fallback");
+          if (fallbacks.length)
+            throw Error(fallbacks.map((e) => e.from + " to " + e.to + " (" + (e.reason ?? "unspecified") + ")").join(", "));
           if (events.some((e) => e.type === "error"))
             throw Error("Agent returned an error: " + transcript.at(-1));
           return events;

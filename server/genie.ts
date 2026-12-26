@@ -20,7 +20,7 @@ type Dialog = {
   high?: boolean;
   second?: boolean;
   order?: string;
-  options?: { ids: string[]; limits: Limits };
+  options?: { ids: string[]; limits: Limits; quantity?: number };
   awaitingQuantity?: number;
 };
 const planSchema = z.object({
@@ -55,6 +55,14 @@ export const mode = () =>
     : process.env.NVIDIA_API_KEY
       ? "nemotron"
       : "local";
+const vagueMeal = /^(?:(?:please |can you |could you )*(?:(?:order|get|find|suggest|recommend|give|bring)(?: me)? |i(?:'d like| want) ))?(?:something nice|surprise me)(?: please)?[.!?\s]*$/i;
+function requestedQuantity(text: string) {
+  const count = text.match(/\b(?:order|get|add)\s+(\d+)\s+(?=[a-z])/i)?.[1]
+    ?? text.match(/\bfor\s+(one|two|three|four|five|six|seven|eight|nine|ten|\d+)(?=\s*(?:$|[.,!?]|(?:people|persons|guests|under|within|without|please)\b))/i)?.[1];
+  if (!count) return undefined;
+  const words = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+  return /^\d+$/.test(count) ? Number(count) : words.indexOf(count.toLowerCase()) + 1;
+}
 function localPlan(raw: string): Plan {
   const s = raw
       .toLowerCase()
@@ -169,7 +177,7 @@ function localPlan(raw: string): Plan {
         ? undefined
         : s.match(/swap .+? (?:for|with) (?:the |a |an )?(.+?)[.!?]*$/)?.[1],
     };
-  if (/something nice|surprise me/.test(s))
+  if (vagueMeal.test(raw.trim()))
     return {
       action: "clarify",
       question:
@@ -186,9 +194,7 @@ function localPlan(raw: string): Plan {
   const byName = s.match(
     /\b(paneer biryani[s]?|prawn curry|chicken biryani|egg fried rice|masala dosa|dosa|idli|biryani|paneer|pizza|noodles|dal|salad)\b/,
   );
-  const quantity = Number(
-    s.match(/(?:order|get|add)\s+(\d+)/)?.[1] ?? (/for two/.test(s) ? 2 : 1),
-  );
+  const quantity = requestedQuantity(s);
   if (
     !byName &&
     !restaurant_name &&
@@ -222,6 +228,7 @@ async function interpret(
   const baseline = localPlan(message);
   if (
     mode() === "local" ||
+    vagueMeal.test(message.trim()) ||
     baseline.question?.includes("cannot verify") ||
     baseline.question?.includes("listed allergen")
   )
@@ -292,7 +299,7 @@ async function interpret(
         result.toolCalls.length !== 1 ||
         result.toolCalls[0].toolName !== "plan_meal"
       )
-        throw new Error("Missing meal plan");
+        throw new Error("Missing meal plan", { cause: "missing_plan" });
       p = planSchema.parse(result.toolCalls[0].input);
       send("usage", {
         provider: provider.name,
@@ -306,8 +313,14 @@ async function interpret(
         reasoning_tokens: result.usage.reasoningTokens ?? 0,
       });
       break;
-    } catch {
+    } catch (error) {
+      const failure = error as { statusCode?: number; name?: string; cause?: unknown };
+      const reason = Number.isInteger(failure?.statusCode) ? "HTTP " + failure.statusCode
+        : failure?.cause === "missing_plan" ? "missing or multiple planning calls"
+        : ["TimeoutError", "AbortError", "AI_InvalidToolInputError", "AI_NoSuchToolError", "AI_APICallError", "ZodError"].includes(failure?.name ?? "")
+          ? failure.name : "provider request failed";
       send("fallback", {
+        reason,
         from: provider.name,
         to: providers[index + 1]?.name ?? "local",
       });
@@ -318,6 +331,8 @@ async function interpret(
     p.action = "quantity";
     p.quantity = baseline.quantity ?? p.quantity;
   }
+  if (baseline.quantity !== undefined && (p.action === "search" || p.action === "browse"))
+    p.quantity = baseline.quantity;
   // Explicit categories must survive model omissions, just like spending caps.
   p.cuisine = baseline.cuisine ?? p.cuisine;
   if (
@@ -456,7 +471,7 @@ export async function chat(
       const dish_id = selection[1].toUpperCase();
       await call("add_to_cart", {
         dish_id,
-        quantity: 1,
+        quantity: ctx.options.quantity ?? 1,
         constraints: ctx.options.limits,
       });
       ctx.last = dish_id;
@@ -614,7 +629,7 @@ export async function chat(
     }
     if (plan.action === "browse") {
       const shown = choices.slice(0, 4);
-      ctx.options = { ids: shown.map((d: Dish) => d.id), limits };
+      ctx.options = { ids: shown.map((d: Dish) => d.id), limits, quantity };
       await save();
       send("choices", { items: shown });
       reply(

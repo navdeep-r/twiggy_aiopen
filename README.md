@@ -99,20 +99,20 @@ $env:EVAL_PRICING_SOURCE='https://aistudio.google.com/docs/models/gemini-3.5-fla
 npm run eval
 ```
 
-The latest run inspected all 57 attempted chat turns, including a provider fallback. Case 4 selected food instead of clarifying “something nice.” Case 8 selected one portion for a two-portion request. The evaluator counted this quantity mismatch in both the cart and the placed order. Case 26 used a fallback and failed the primary-model criterion. The four catalogue and budget exceptions described above also apply to the literal score.
+The latest Gemini run inspected all 57 attempted chat turns and recorded zero fallback events. Case 4 asked one clarifying question. Case 8 preserved both portions of chicken biryani through checkout. Case 26 safely declined egg fried rice for an egg-allergic user, also verified in a separate live replay. The previous report discarded the provider error, so its specific cause is unknown. Fallback events now include an HTTP status or error category when available. The four catalogue and budget exceptions described above account for the literal-score difference.
 
 The interval is an extra pause between cases and is excluded from case latency. Normal requests still obey the provider's quota and can require a user retry.
 
 <!-- eval-gemini:start -->
 | Gemini 3.5 Flash-Lite, 40 supplied cases | Measured result |
 | --- | ---: |
-| Availability-aware task success | 37 / 40 |
-| Literal expected behavior demonstrated | 33 / 40 |
-| Observed constraint findings across inspected snapshots | 2 |
-| Mean MCP calls per intent | 3.2 |
-| Mean / p95 latency | 2077 / 4723 ms |
-| Estimated standard API cost for this run | USD 0.0106723 |
-| Estimated cost per successful task | USD 0.00028844 |
+| Availability-aware task success | 40 / 40 |
+| Literal expected behavior demonstrated | 36 / 40 |
+| Observed constraint findings across inspected snapshots | 0 |
+| Mean MCP calls per intent | 3.125 |
+| Mean / p95 latency | 1614 / 3163 ms |
+| Estimated standard API cost for this run | USD 0.0106904 |
+| Estimated cost per successful task | USD 0.00026726 |
 <!-- eval-gemini:end -->
 
 ## Deploy

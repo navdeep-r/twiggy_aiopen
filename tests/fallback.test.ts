@@ -72,7 +72,7 @@ test("planner failures switch providers before a single cart mutation", async (t
       })
     ).json();
     const events = (
-      await (await post("/api/chat", { message: "order a dosa" }, token)).text()
+      await (await post("/api/chat", { message: "order a dosa for two" }, token)).text()
     )
       .trim()
       .split("\n")
@@ -88,7 +88,16 @@ test("planner failures switch providers before a single cart mutation", async (t
       ).length,
       1,
     );
-    assert.ok(events.some((e) => e.type === "preview"));
+    assert.equal(events.find((e) => e.type === "preview")?.cart.items[0].quantity, 2);
+    assert.ok(events.filter((e) => e.type === "fallback").every((e) => e.reason === "HTTP 503"));
+    const vague = (await (await post("/api/chat", { message: "get me something nice" }, token)).text())
+      .trim().split("\n").map((line) => JSON.parse(line));
+    const reply = vague.filter((e) => e.type === "text").map((e) => e.text).join(" ");
+    assert.equal(reply.match(/\?/g)?.length, 1);
+    assert.ok(!vague.some((e) => e.type === "preview" || e.name === "add_to_cart"));
+    const cart = await (await post("/api/commerce/view_cart", {}, token)).json();
+    assert.equal(cart.items.length, 1);
+    assert.equal(cart.items[0].quantity, 2);
     assert.ok(!events.some((e) => e.type === "order"));
   }
 });
